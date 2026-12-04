@@ -17,12 +17,17 @@ import '../utils/reader_launcher.dart';
 import '../utils/saved_item_actions.dart';
 import '../widgets/add_book_dialog.dart';
 import '../widgets/app_chrome.dart';
+import '../widgets/main_tab_swipe_forwarder.dart';
 import 'search_screen.dart';
 
 enum SavedTabSection { bookmark, quotes, notes }
 
 class SavedScreen extends StatefulWidget {
-  const SavedScreen({super.key});
+  const SavedScreen({super.key, this.onSwipeMainTab});
+
+  /// Moves to the adjacent main tab when a swipe runs past the first or last
+  /// saved section. Null when Saved isn't hosted by the main shell.
+  final ValueChanged<int>? onSwipeMainTab;
 
   @override
   State<SavedScreen> createState() => _SavedScreenState();
@@ -220,16 +225,21 @@ class _SavedScreenState extends State<SavedScreen> {
               ),
               Expanded(
                 // Swipe sideways to move between Bookmark / Quotes / Notes.
-                child: PageView(
-                  controller: _pages,
-                  onPageChanged: (i) {
-                    if (!_jumping) setState(() => _selectedTab = SavedTabSection.values[i]);
-                  },
-                  children: [
-                    _capWidth(_buildBookmarksView(allBookmarks)),
-                    _capWidth(_buildQuotesView(allQuotes)),
-                    _capWidth(_buildNotesView(allNotes)),
-                  ],
+                // Past the first/last section the swipe changes the main tab.
+                child: MainTabSwipeForwarder(
+                  onSwipeMainTab: widget.onSwipeMainTab,
+                  enabled: context.windowClass.isCompact,
+                  child: PageView(
+                    controller: _pages,
+                    onPageChanged: (i) {
+                      if (!_jumping) setState(() => _selectedTab = SavedTabSection.values[i]);
+                    },
+                    children: [
+                      _capWidth(_buildBookmarksView(allBookmarks)),
+                      _capWidth(_buildQuotesView(allQuotes)),
+                      _capWidth(_buildNotesView(allNotes)),
+                    ],
+                  ),
                 ),
               ),
             ],

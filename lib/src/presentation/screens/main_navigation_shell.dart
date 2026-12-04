@@ -34,12 +34,33 @@ class MainNavigationShellState extends State<MainNavigationShell> {
   int _currentIndex = 0;
   bool _searchOpen = false;
 
+  /// True while a tap or a forwarded swipe drives the pager, so the nav pill
+  /// doesn't flick through intermediate pages and haptics fire once.
+  bool _programmaticPageChange = false;
+
   Timer? _updateCheck;
   AppLifecycleListener? _lifecycle;
+
+  late final PageController _mainPages;
+  late final List<Widget> _screens;
+  late final List<Widget> _pages;
+
+  // Keeps each tab's state when the window crosses a breakpoint.
+  final _contentKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
+    _mainPages = PageController();
+    _screens = [
+      const HomeScreen(),
+      LibraryScreen(onSwipeMainTab: _swipeMainTab),
+      SavedScreen(onSwipeMainTab: _swipeMainTab),
+      const SettingsScreen(),
+    ];
+    _pages = [for (final screen in _screens) _KeepAlivePage(child: screen)];
+    _mainPages.addListener(_syncPillToPage);
+
     // Once per app open, a few seconds after start so it doesn't compete
     // with the library loading.
     _lifecycle = AppLifecycleListener(onResume: () {
@@ -53,6 +74,8 @@ class MainNavigationShellState extends State<MainNavigationShell> {
 
   @override
   void dispose() {
+    _mainPages.removeListener(_syncPillToPage);
+    _mainPages.dispose();
     _updateCheck?.cancel();
     _lifecycle?.dispose();
     super.dispose();
@@ -65,21 +88,57 @@ class MainNavigationShellState extends State<MainNavigationShell> {
 
   void _selectTab(int index) {
     AppHaptics.tick();
+    _programmaticPageChange = true;
     setState(() {
       _currentIndex = index;
       _searchOpen = false;
     });
+    if (_mainPages.hasClients) _mainPages.jumpToPage(index);
+    // Restore swipe tracking after the jump's scroll notifications.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _programmaticPageChange = false);
   }
 
-  // Keeps each tab's state when the window crosses a breakpoint.
-  final _contentKey = GlobalKey();
+  /// Keeps the nav pill in step with the pager while the user drags it.
+  void _syncPillToPage() {
+    if (_programmaticPageChange || !_mainPages.hasClients || _mainPages.positions.length != 1) {
+      return;
+    }
+    final page = _mainPages.page;
+    if (page == null) return;
+    final index = page.round().clamp(0, _screens.length - 1);
+    if (index != _currentIndex) setState(() => _currentIndex = index);
+  }
 
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    LibraryScreen(),
-    SavedScreen(),
-    SettingsScreen(),
-  ];
+  void _onPageChanged(int index) {
+    if (_programmaticPageChange) return;
+    AppHaptics.tick();
+    if (_currentIndex != index || _searchOpen) {
+      setState(() {
+        _currentIndex = index;
+        _searchOpen = false;
+      });
+    }
+  }
+
+  /// Moves one main tab left (-1) or right (1). Library and Saved call this
+  /// when their inner pager hits its first/last page and the swipe continues.
+  void _swipeMainTab(int direction) {
+    if (!mounted || !context.windowClass.isCompact || _searchOpen) return;
+    final target = (_currentIndex + direction).clamp(0, _screens.length - 1);
+    if (target == _currentIndex) return;
+
+    AppHaptics.tick();
+    _programmaticPageChange = true;
+    setState(() => _currentIndex = target);
+
+    if (!_mainPages.hasClients) {
+      _programmaticPageChange = false;
+      return;
+    }
+    _mainPages
+        .animateToPage(target, duration: _animationDuration, curve: Curves.easeOutCubic)
+        .whenComplete(() => _programmaticPageChange = false);
+  }
 
   // Icons exported from the Figma nav ("Frame 707").
   final List<NavDestination> _tabs = [
@@ -142,6 +201,20 @@ class MainNavigationShellState extends State<MainNavigationShell> {
         ),
       );
 
+  /// The four tabs as one horizontal pager. Swipes are enabled only in the
+  /// compact layout; the rail layouts navigate with taps instead.
+  Widget _buildPager({required bool scrollable}) => PageView(
+        key: _contentKey,
+        controller: _mainPages,
+        // No swiping behind the search overlay; it should feel like a separate
+        // surface on top of the current tab.
+        physics: scrollable && !_searchOpen ? null : const NeverScrollableScrollPhysics(),
+        // Builds the neighbouring tab early so the first swipe doesn't hitch.
+        allowImplicitScrolling: scrollable && !_searchOpen,
+        onPageChanged: _onPageChanged,
+        children: _pages,
+      );
+
   /// Medium/expanded: left rail or sidebar, content beside it, no pill.
   Widget _buildWithRail(WindowClass windowClass) {
     return PopScope(
@@ -162,7 +235,7 @@ class MainNavigationShellState extends State<MainNavigationShell> {
             Expanded(
               child: Stack(
                 children: [
-                  IndexedStack(key: _contentKey, index: _currentIndex, children: _screens),
+                  Positioned.fill(child: _buildPager(scrollable: false)),
                   _searchOverlay(),
                 ],
               ),
@@ -191,7 +264,7 @@ class MainNavigationShellState extends State<MainNavigationShell> {
         resizeToAvoidBottomInset: false,
         body: Stack(
           children: [
-            IndexedStack(key: _contentKey, index: _currentIndex, children: _screens),
+            Positioned.fill(child: _buildPager(scrollable: true)),
 
             // Search sits over the tab content (not pushed as a route) so the
             // nav bar stays visible, matching the Figma Search_page.
@@ -349,6 +422,27 @@ class MainNavigationShellState extends State<MainNavigationShell> {
         ),
       ),
     );
+  }
+}
+
+/// Keeps a tab's state alive while it is scrolled off-screen in the pager.
+class _KeepAlivePage extends StatefulWidget {
+  final Widget child;
+
+  const _KeepAlivePage({required this.child});
+
+  @override
+  State<_KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<_KeepAlivePage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

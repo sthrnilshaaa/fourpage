@@ -21,13 +21,18 @@ import '../utils/reader_launcher.dart';
 import '../widgets/add_book_dialog.dart';
 import '../widgets/app_chrome.dart';
 import '../widgets/book_cover_widget.dart';
+import '../widgets/main_tab_swipe_forwarder.dart';
 import '../widgets/shelf_dialogs.dart';
 import 'search_screen.dart';
 
 enum LibraryTabSection { allBooks, shelves, folders }
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key});
+  const LibraryScreen({super.key, this.onSwipeMainTab});
+
+  /// Moves to the adjacent main tab when a swipe runs past the first or last
+  /// library section. Null when Library isn't hosted by the main shell.
+  final ValueChanged<int>? onSwipeMainTab;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -132,16 +137,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
               Expanded(
                 // Swipe sideways to move between All books / Shelves / Folders.
-                child: PageView(
-                  controller: _pages,
-                  onPageChanged: (i) {
-                    if (!_jumping) setState(() => _selectedTab = LibraryTabSection.values[i]);
-                  },
-                  children: [
-                    KeyedSubtree(key: ValueKey(_folderFilter), child: _buildAllBooksView(books)),
-                    _buildShelvesView(books),
-                    _buildFoldersView(books),
-                  ],
+                // Past the first/last section the swipe changes the main tab.
+                child: MainTabSwipeForwarder(
+                  onSwipeMainTab: widget.onSwipeMainTab,
+                  enabled: context.windowClass.isCompact,
+                  child: PageView(
+                    controller: _pages,
+                    onPageChanged: (i) {
+                      if (!_jumping) setState(() => _selectedTab = LibraryTabSection.values[i]);
+                    },
+                    children: [
+                      KeyedSubtree(key: ValueKey(_folderFilter), child: _buildAllBooksView(books)),
+                      _buildShelvesView(books),
+                      _buildFoldersView(books),
+                    ],
+                  ),
                 ),
               ),
             ],
