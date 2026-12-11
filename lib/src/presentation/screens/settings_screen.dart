@@ -259,7 +259,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           below: _Segmented<String>(
             values: [for (final l in AppLocalizations.supportedLocales) l.languageCode],
             selected: AppPreferences.instance.language,
-            labelOf: (code) => switch (code) { 'en' => 'English', _ => code },
+            labelOf: (code) => switch (code) {
+              'en' => 'English',
+              'ru' => 'Русский',
+              _ => code,
+            },
             onChanged: AppPreferences.instance.setLanguage,
           ),
         ),
