@@ -49,16 +49,23 @@ class SakuraEpubMapper {
   /// reader's own #121211, beige) so the swatch you tap is the page you get.
   /// [textAlignment]/[lineHeight] ride along as custom CSS on paragraphs -
   /// epub.js has no dedicated API for them, but its theme rules apply them.
-  static EpubTheme themeFor(ReaderTheme theme, {String? textAlignment, double? lineHeight}) {
+  static EpubTheme themeFor(
+    ReaderTheme theme, {
+    String? textAlignment,
+    double? lineHeight,
+    double? paragraphSpacing,
+  }) {
     final css = <String, dynamic>{
       if (textAlignment != null || lineHeight != null)
         'body': {
           if (textAlignment != null) 'text-align': textAlignment,
           if (lineHeight != null) 'line-height': '$lineHeight',
         },
-      if (lineHeight != null)
+      if (lineHeight != null || paragraphSpacing != null)
         'p': {
-          'line-height': '$lineHeight',
+          if (lineHeight != null) 'line-height': '$lineHeight',
+          if (paragraphSpacing != null && paragraphSpacing > 0)
+            'margin-bottom': '${paragraphSpacing}em !important',
         },
     };
     EpubTheme custom(Color background, Color foreground) => EpubTheme.custom(
@@ -93,8 +100,12 @@ class SakuraEpubMapper {
         _ => Colors.white,
       };
 
-  static EpubTheme themeForPreferences(ReaderPreferences prefs) =>
-      themeFor(prefs.theme, textAlignment: prefs.textAlignment, lineHeight: prefs.lineHeight);
+  static EpubTheme themeForPreferences(ReaderPreferences prefs) => themeFor(
+        prefs.theme,
+        textAlignment: prefs.textAlignment,
+        lineHeight: prefs.lineHeight,
+        paragraphSpacing: prefs.paragraphSpacing,
+      );
 
   /// [spread]: two pages side by side (wide book area, paginated only).
   static EpubDisplaySettings displaySettingsFor(ReaderPreferences prefs, {bool spread = false}) {

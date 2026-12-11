@@ -292,6 +292,18 @@ abstract class AppLocalizations {
   /// **'Add Books'**
   String get addBooks;
 
+  /// No description provided for @addBooksPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add Books'**
+  String get addBooksPlus;
+
+  /// No description provided for @importFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Folder'**
+  String get importFolder;
+
   /// No description provided for @unknownAuthor.
   ///
   /// In en, this message translates to:
@@ -820,6 +832,12 @@ abstract class AppLocalizations {
   /// **'Line spacing'**
   String get lineSpacing;
 
+  /// No description provided for @paragraphSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph spacing'**
+  String get paragraphSpacing;
+
   /// No description provided for @justified.
   ///
   /// In en, this message translates to:
@@ -1185,6 +1203,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not a Word document.'**
   String get importErrorNotWord;
+
+  /// No description provided for @importErrorLegacyPpt.
+  ///
+  /// In en, this message translates to:
+  /// **'Old PowerPoint (.ppt) files aren\'t supported - save it as .pptx or PDF.'**
+  String get importErrorLegacyPpt;
+
+  /// No description provided for @importErrorNotPresentation.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a PowerPoint presentation.'**
+  String get importErrorNotPresentation;
 
   /// No description provided for @importErrorEmpty.
   ///
@@ -2499,6 +2529,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App updates'**
   String get updateNotificationChannel;
+
+  /// No description provided for @tapCardToChangeStyles.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap on card to change styles'**
+  String get tapCardToChangeStyles;
+
+  /// No description provided for @editQuoteCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit card'**
+  String get editQuoteCard;
+
+  /// No description provided for @quoteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get quoteText;
+
+  /// No description provided for @showBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show book title'**
+  String get showBookTitle;
+
+  /// No description provided for @showAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Show author'**
+  String get showAuthor;
+
+  /// No description provided for @alignText.
+  ///
+  /// In en, this message translates to:
+  /// **'Align text'**
+  String get alignText;
+
+  /// No description provided for @quoteImageSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Image saved'**
+  String get quoteImageSaved;
+
+  /// No description provided for @quoteImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the image'**
+  String get quoteImageFailed;
 }
 
 class _AppLocalizationsDelegate

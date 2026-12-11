@@ -49,6 +49,8 @@ class _SakuraCustomizationSheetState extends State<SakuraCustomizationSheet> {
 
   // Line spacing steps shown as 01..05 in the sheet.
   static const _lineHeights = [1.2, 1.35, 1.5, 1.75, 2.0];
+  // Paragraph spacing steps (em) shown as 01..05 in the sheet.
+  static const _paragraphSpacings = [0.0, 0.5, 1.0, 1.5, 2.0];
 
   // Figma "Screen mode" swatches, left to right; the last "+" box is the
   // book's own publisher styling.
@@ -87,6 +89,17 @@ class _SakuraCustomizationSheetState extends State<SakuraCustomizationSheet> {
     var best = 0;
     for (var i = 0; i < _lineHeights.length; i++) {
       if ((_lineHeights[i] - _prefs.lineHeight).abs() < (_lineHeights[best] - _prefs.lineHeight).abs()) best = i;
+    }
+    return best;
+  }
+
+  int get _paraStep {
+    var best = 0;
+    for (var i = 0; i < _paragraphSpacings.length; i++) {
+      if ((_paragraphSpacings[i] - _prefs.paragraphSpacing).abs() <
+          (_paragraphSpacings[best] - _prefs.paragraphSpacing).abs()) {
+        best = i;
+      }
     }
     return best;
   }
@@ -231,6 +244,20 @@ class _SakuraCustomizationSheetState extends State<SakuraCustomizationSheet> {
                     : null,
                 isDefault: _prefs.lineHeight == _defaults.lineHeight,
                 onReset: () => _update(_prefs.copyWith(lineHeight: _defaults.lineHeight)),
+              ),
+              _divider(),
+
+              _stepperRow(
+                label: l10n.paragraphSpacing,
+                value: (_paraStep + 1).toString().padLeft(2, '0'),
+                onDecrease: _paraStep > 0
+                    ? () => _update(_prefs.copyWith(paragraphSpacing: _paragraphSpacings[_paraStep - 1]))
+                    : null,
+                onIncrease: _paraStep < _paragraphSpacings.length - 1
+                    ? () => _update(_prefs.copyWith(paragraphSpacing: _paragraphSpacings[_paraStep + 1]))
+                    : null,
+                isDefault: _prefs.paragraphSpacing == _defaults.paragraphSpacing,
+                onReset: () => _update(_prefs.copyWith(paragraphSpacing: _defaults.paragraphSpacing)),
               ),
               _divider(),
 

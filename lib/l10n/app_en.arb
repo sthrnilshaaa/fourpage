@@ -203,6 +203,8 @@
   "getStarted": "Get Started",
   "selectFolders": "Select Folders",
   "addBooks": "Add Books",
+  "addBooksPlus": "+ Add Books",
+  "importFolder": "Import Folder",
   "unknownAuthor": "Unknown Author",
   "recentReading": "Continue",
   "pickUpWhereYouLeftOff": "Pick up where you left off",
@@ -291,6 +293,7 @@
   "bookTheme": "Book theme",
   "textSize2": "Text size",
   "lineSpacing": "Line spacing",
+  "paragraphSpacing": "Paragraph spacing",
   "justified": "Justified",
   "centered": "Centered",
   "left": "Left",
@@ -352,6 +355,8 @@
   "importErrorUnknownType": "This file type isn't supported.",
   "importErrorDamaged": "This file is damaged.",
   "importErrorNotWord": "Not a Word document.",
+  "importErrorLegacyPpt": "Old PowerPoint (.ppt) files aren't supported - save it as .pptx or PDF.",
+  "importErrorNotPresentation": "Not a PowerPoint presentation.",
   "importErrorEmpty": "The file is empty.",
   "importErrorPdfUnsupported": "PDF isn't supported on this device yet.",
   "reminderContinueTitle": "Time to read",
@@ -854,5 +859,13 @@
       }
     }
   },
-  "updateNotificationChannel": "App updates"
+  "updateNotificationChannel": "App updates",
+  "tapCardToChangeStyles": "Tap on card to change styles",
+  "editQuoteCard": "Edit card",
+  "quoteText": "Quote",
+  "showBookTitle": "Show book title",
+  "showAuthor": "Show author",
+  "alignText": "Align text",
+  "quoteImageSaved": "Image saved",
+  "quoteImageFailed": "Couldn't create the image"
 }

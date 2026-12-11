@@ -19,6 +19,7 @@ data class RenderPrefs(
     val pageColor: Int,
     val textColor: Int,
     val paddingDp: Float,
+    val paragraphSpacing: Float = 1.0f,
 )
 
 /** A saved highlight or note to draw on the page. [start]/[end] are chapter char offsets. */
@@ -53,5 +54,6 @@ fun RenderPrefs.toLayoutParams(widthPx: Int, heightPx: Int, density: Float, scal
         density = density,
         alignOverride = align,
         publisherStyles = publisherStyles,
+        paragraphSpacingEm = paragraphSpacing,
     )
 }

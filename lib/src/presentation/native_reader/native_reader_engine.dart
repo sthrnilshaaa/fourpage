@@ -182,6 +182,7 @@ class NativePrefs {
   final String fontKey;
   final double fontSize;
   final double lineHeight;
+  final double paragraphSpacing;
   final String textAlign;
   final bool publisherStyles;
   final int pageColor;
@@ -192,6 +193,7 @@ class NativePrefs {
     required this.fontKey,
     required this.fontSize,
     required this.lineHeight,
+    this.paragraphSpacing = 1.0,
     required this.textAlign,
     required this.publisherStyles,
     required this.pageColor,
@@ -204,6 +206,7 @@ class NativePrefs {
         'fontKey': fontKey,
         'fontSize': fontSize,
         'lineHeight': lineHeight,
+        'paragraphSpacing': paragraphSpacing,
         'textAlign': textAlign,
         'publisherStyles': publisherStyles,
         'pageColor': pageColor,
@@ -222,6 +225,7 @@ class NativePrefs {
       fontKey: font.flutterFontFamily,
       fontSize: prefs.fontSize,
       lineHeight: prefs.lineHeight,
+      paragraphSpacing: prefs.paragraphSpacing,
       textAlign: prefs.textAlignment,
       publisherStyles: prefs.theme == ReaderTheme.publisher,
       pageColor: SakuraEpubMapper.pageColorFor(prefs.theme).toARGB32(),

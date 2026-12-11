@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -177,6 +178,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addBooks => 'Add Books';
+
+  @override
+  String get addBooksPlus => '+ Add Books';
+
+  @override
+  String get importFolder => 'Import Folder';
 
   @override
   String get unknownAuthor => 'Unknown Author';
@@ -453,6 +460,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lineSpacing => 'Line spacing';
 
   @override
+  String get paragraphSpacing => 'Paragraph spacing';
+
+  @override
   String get justified => 'Justified';
 
   @override
@@ -644,6 +654,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importErrorNotWord => 'Not a Word document.';
+
+  @override
+  String get importErrorLegacyPpt =>
+      'Old PowerPoint (.ppt) files aren\'t supported - save it as .pptx or PDF.';
+
+  @override
+  String get importErrorNotPresentation => 'Not a PowerPoint presentation.';
 
   @override
   String get importErrorEmpty => 'The file is empty.';
@@ -1459,4 +1476,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateNotificationChannel => 'App updates';
+
+  @override
+  String get tapCardToChangeStyles => 'Tap on card to change styles';
+
+  @override
+  String get editQuoteCard => 'Edit card';
+
+  @override
+  String get quoteText => 'Quote';
+
+  @override
+  String get showBookTitle => 'Show book title';
+
+  @override
+  String get showAuthor => 'Show author';
+
+  @override
+  String get alignText => 'Align text';
+
+  @override
+  String get quoteImageSaved => 'Image saved';
+
+  @override
+  String get quoteImageFailed => 'Couldn\'t create the image';
 }

@@ -95,6 +95,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   }
 
   static const _lineHeights = [1.2, 1.35, 1.5, 1.75, 2.0];
+  static const _paragraphSpacings = [0.0, 0.5, 1.0, 1.5, 2.0];
   static final _bookThemes = [
     (ReaderTheme.light, l10n.paper, Color(0xFFFFFCEF), Color(0xFF1A1A1A)),
     (ReaderTheme.sepia, l10n.sepia, Color(0xFFC2BAA5), Color(0xFF2B2620)),
@@ -269,6 +270,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Widget _readingSection() {
     final d = _defaults;
     final lineStep = _lineHeights.indexWhere((h) => (h - d.lineHeight).abs() < 0.01);
+    final paraStep = _paragraphSpacings.indexWhere((p) => (p - d.paragraphSpacing).abs() < 0.01);
     return _Section(
       title: l10n.reading,
       subtitle: l10n.defaultsForBooksYouHavenT,
@@ -314,6 +316,18 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             onIncrease: lineStep >= 0 && lineStep < _lineHeights.length - 1
                 ? () => _setDefaults(d.copyWith(lineHeight: _lineHeights[lineStep + 1]))
                 : (lineStep < 0 ? () => _setDefaults(d.copyWith(lineHeight: 1.5)) : null),
+          ),
+        ),
+        _Row(
+          label: l10n.paragraphSpacing,
+          trailing: _Stepper(
+            value: d.paragraphSpacing.toStringAsFixed(1),
+            onDecrease: paraStep > 0
+                ? () => _setDefaults(d.copyWith(paragraphSpacing: _paragraphSpacings[paraStep - 1]))
+                : null,
+            onIncrease: paraStep >= 0 && paraStep < _paragraphSpacings.length - 1
+                ? () => _setDefaults(d.copyWith(paragraphSpacing: _paragraphSpacings[paraStep + 1]))
+                : (paraStep < 0 ? () => _setDefaults(d.copyWith(paragraphSpacing: 1.0)) : null),
           ),
         ),
         _Row(

@@ -49,6 +49,8 @@ data class LayoutParams(
     val alignOverride: Align? = null,
     /** false = book CSS ignored, only built-in styles. */
     val publisherStyles: Boolean = true,
+    /** Minimum vertical gap between blocks, in em of [textSizePx]. */
+    val paragraphSpacingEm: Float = 0f,
 ) {
     val contentWidth: Int get() = widthPx - 2 * paddingPx
     val contentHeight: Int get() = heightPx - 2 * paddingPx
@@ -56,7 +58,7 @@ data class LayoutParams(
     /** Identifies a layout: everything that moves page breaks, nothing that only changes colours. */
     fun key(): String = listOf(
         LAYOUT_VERSION, Build.VERSION.SDK_INT, widthPx, heightPx, paddingPx, textSizePx, lineHeightMult, fontKey,
-        justify, hyphenate, locale, density, alignOverride, publisherStyles,
+        justify, hyphenate, locale, density, alignOverride, publisherStyles, paragraphSpacingEm,
     ).joinToString("|").hashCode().toUInt().toString(16)
 
     companion object {
@@ -64,7 +66,7 @@ data class LayoutParams(
          * Bump on ANY change that can move page breaks: layout, the paginator, the XHTML parser,
          * the CSS subset/resolver or the UA sheet. Old cached page breaks are then ignored.
          */
-        const val LAYOUT_VERSION = 4
+        const val LAYOUT_VERSION = 5
     }
 }
 
@@ -79,7 +81,15 @@ class BlockLayout(private val params: LayoutParams, private val imageSize: (href
         var prevMarginBottom = 0
         chapter.blocks.forEachIndexed { i, block ->
             val em = params.textSizePx * block.style.sizeScale
-            y += if (i == 0) 0 else max(prevMarginBottom, (block.style.marginTopEm * em).roundToInt())
+            if (i > 0) {
+                val blockGap = max(prevMarginBottom, (block.style.marginTopEm * em).roundToInt())
+                val paraGap = if (params.paragraphSpacingEm > 0f) {
+                    (params.paragraphSpacingEm * params.textSizePx).roundToInt()
+                } else {
+                    0
+                }
+                y += max(blockGap, paraGap)
+            }
             val breakBefore = i > 0 && block.style.pageBreakBefore
             when (block) {
                 is TextBlock -> {

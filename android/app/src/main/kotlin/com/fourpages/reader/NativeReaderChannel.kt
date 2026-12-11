@@ -178,6 +178,7 @@ class NativeReaderChannel(private val context: Context, messenger: BinaryMesseng
             pageColor = (m["pageColor"] as Number).toInt(),
             textColor = (m["textColor"] as Number).toInt(),
             paddingDp = (m["padding"] as Number).toFloat(),
+            paragraphSpacing = (m["paragraphSpacing"] as? Number)?.toFloat() ?: 1.0f,
         )
     }
 }
