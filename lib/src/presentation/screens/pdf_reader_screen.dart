@@ -63,6 +63,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen>
   List<Rect> _pageRects = const [];
   bool _spread = false; // two pages per row (wide window, portrait PDF)
   double _contentHeight = 0;
+  bool _reanchoring = false;
 
   // Rendered pages: a screen-resolution image for every nearby page, plus a
   // sharper one for visible pages while zoomed in.
@@ -125,6 +126,19 @@ class _PdfReaderScreenState extends State<PdfReaderScreen>
         spread == _spread &&
         _pageTops.isNotEmpty)
       return;
+    final hadLayout = _pageTops.isNotEmpty;
+    final geometryChanged =
+        hadLayout && (width != _viewportWidth || spread != _spread);
+    final anchorPage = _currentPage;
+    var anchorFraction = 0.0;
+    if (geometryChanged && anchorPage < _pageRects.length) {
+      final oldRect = _pageRects[anchorPage];
+      if (oldRect.height > 0) {
+        anchorFraction =
+            ((_visibleRect.top - oldRect.top) / oldRect.height).clamp(0.0, 0.85);
+      }
+    }
+
     _viewportWidth = width;
     _viewportHeight = height;
     _topPad = topPad;
@@ -137,6 +151,17 @@ class _PdfReaderScreenState extends State<PdfReaderScreen>
     _pageTops = [for (final r in _pageRects) r.top];
     final end = _pageRects.isEmpty ? topPad : _pageRects.map((r) => r.bottom).reduce(math.max) + _pageGap;
     _contentHeight = math.max(end + bottomPad, height);
+
+    if (geometryChanged) {
+      // Re-anchor the scroll transform after layout changes (e.g. rotation)
+      // so the stale portrait offset doesn't jump to an earlier page.
+      _reanchoring = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _reanchoring = false;
+        _jumpToPageFraction(anchorPage, anchorFraction);
+      });
+    }
   }
 
   /// Index of the page at document y [y].
@@ -166,7 +191,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen>
   }
 
   void _onTransform() {
-    if (_doc == null || _pageTops.isEmpty) return;
+    if (_reanchoring || _doc == null || _pageTops.isEmpty) return;
     final view = _visibleRect;
     // The page under the top third of the screen is "current".
     final page = _pageAt(view.top + view.height / 3);
@@ -233,6 +258,16 @@ class _PdfReaderScreenState extends State<PdfReaderScreen>
     } else {
       _transform.value = target;
     }
+  }
+
+  void _jumpToPageFraction(int page, double fraction) {
+    if (_doc == null || _pageRects.isEmpty) return;
+    final clamped = page.clamp(0, _pageRects.length - 1);
+    final rect = _pageRects[clamped];
+    final y = fraction <= 0.02
+        ? rect.top - _topPad / _scale
+        : rect.top + fraction * rect.height;
+    _transform.value = _matrixFor(Offset(_visibleRect.left, y), _scale);
   }
 
   /// Double tap: zoom in on the tapped spot, or back out to fit the width.
