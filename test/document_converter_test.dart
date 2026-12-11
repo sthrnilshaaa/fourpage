@@ -25,6 +25,55 @@ List<int> docx({required String title, required List<(String style, String text)
   return ZipEncoder().encode(archive)!;
 }
 
+List<int> pptx({required String title, required List<(String? heading, String body, String? notes)> slides}) {
+  final archive = Archive();
+  void add(String path, String text) {
+    final data = utf8.encode(text);
+    archive.addFile(ArchiveFile(path, data.length, data));
+  }
+
+  final sldIds = StringBuffer();
+  final rels = StringBuffer();
+  for (var i = 0; i < slides.length; i++) {
+    final idx = i + 1;
+    sldIds.write('<p:sldId id="${256 + i}" r:id="rId$idx"/>');
+    rels.write('<Relationship Id="rId$idx" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide$idx.xml"/>');
+
+    final (heading, body, notes) = slides[i];
+    final titleShape = heading == null
+        ? ''
+        : '<p:sp><p:nvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>'
+            '<p:txBody><a:p><a:r><a:t>$heading</a:t></a:r></a:p></p:txBody></p:sp>';
+    final bodyShape =
+        '<p:sp><p:nvSpPr><p:nvPr/></p:nvSpPr>'
+        '<p:txBody><a:p><a:r><a:rPr b="1"/><a:t>$body</a:t></a:r></a:p></p:txBody></p:sp>';
+    add('ppt/slides/slide$idx.xml',
+        '<?xml version="1.0"?><p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+        'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree>$titleShape$bodyShape</p:spTree></p:cSld></p:sld>');
+
+    if (notes != null) {
+      add('ppt/slides/_rels/slide$idx.xml.rels',
+          '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide" Target="../notesSlides/notesSlide$idx.xml"/>'
+          '</Relationships>');
+      add('ppt/notesSlides/notesSlide$idx.xml',
+          '<?xml version="1.0"?><p:notes xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+          'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody>'
+          '<a:p><a:r><a:t>$notes</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>');
+    }
+  }
+
+  add('ppt/presentation.xml',
+      '<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldIdLst>$sldIds</p:sldIdLst></p:presentation>');
+  add('ppt/_rels/presentation.xml.rels',
+      '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">$rels</Relationships>');
+  add('docProps/core.xml',
+      '<?xml version="1.0"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
+      'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>$title</dc:title><dc:creator>Pat Presenter</dc:creator></cp:coreProperties>');
+  return ZipEncoder().encode(archive)!;
+}
+
 void main() {
   test('EPUB and PDF pass through unchanged', () {
     final bytes = [1, 2, 3];
@@ -77,8 +126,24 @@ void main() {
     expect(a.id, isNot(b.id));
   });
 
-  test('legacy .doc and unknown types are rejected with a reason', () {
+  test('legacy .doc, .ppt and unknown types are rejected with a reason', () {
     expect(() => DocumentConverter.convert('old.doc', [0]), throwsA(isA<UnsupportedDocumentException>()));
+    expect(() => DocumentConverter.convert('old.ppt', [0]), throwsA(isA<UnsupportedDocumentException>()));
     expect(() => DocumentConverter.convert('x.xyz', [0]), throwsA(isA<UnsupportedDocumentException>()));
+  });
+
+  test('PPTX converts slides, speaker notes and core.xml metadata into an EPUB', () async {
+    final bytes = pptx(title: 'Q4 Deck', slides: [
+      ('Welcome', 'Agenda items', 'Say hello'),
+      (null, 'Second slide body', null),
+    ]);
+    final doc = DocumentConverter.convert('deck.pptx', bytes);
+    final pub = await parse(doc);
+    expect(pub.metadata.title, 'Q4 Deck');
+    expect(pub.metadata.authors, ['Pat Presenter']);
+    expect(pub.tableOfContents.items.map((i) => i.title), ['Welcome', 'Slide 2']);
+    final slide1 = OcfContainer.fromBytes(doc.bytes).readText(pub.spine.first.href);
+    expect(slide1, contains('<strong>Agenda items</strong>'));
+    expect(slide1, contains('Say hello'));
   });
 }

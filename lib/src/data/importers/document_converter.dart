@@ -20,7 +20,16 @@ class ConvertedDocument {
 }
 
 /// Why a document can't be imported. The UI turns this into translated text.
-enum UnsupportedReason { legacyWordDoc, unknownType, damagedFile, notWordDocument, emptyFile, pdfNotSupported }
+enum UnsupportedReason {
+  legacyWordDoc,
+  legacyPresentation,
+  unknownType,
+  damagedFile,
+  notWordDocument,
+  notPresentation,
+  emptyFile,
+  pdfNotSupported,
+}
 
 class UnsupportedDocumentException implements Exception {
   final String fileName;
@@ -34,7 +43,7 @@ class DocumentConverter {
   DocumentConverter._();
 
   /// File extensions the import picker offers.
-  static const supportedExtensions = ['epub', 'pdf', 'txt', 'md', 'markdown', 'html', 'htm', 'xhtml', 'docx'];
+  static const supportedExtensions = ['epub', 'pdf', 'txt', 'md', 'markdown', 'html', 'htm', 'xhtml', 'docx', 'pptx'];
 
   static String extensionOf(String fileName) {
     final dot = fileName.lastIndexOf('.');
@@ -70,6 +79,11 @@ class DocumentConverter {
         return _epub(docTitle ?? title, author, chapters, bytes);
       case 'doc':
         throw UnsupportedDocumentException(fileName, UnsupportedReason.legacyWordDoc);
+      case 'pptx':
+        final (pptTitle, pptAuthor, pptChapters) = _pptxChapters(fileName, bytes);
+        return _epub(pptTitle ?? title, pptAuthor, pptChapters, bytes);
+      case 'ppt':
+        throw UnsupportedDocumentException(fileName, UnsupportedReason.legacyPresentation);
       default:
         throw UnsupportedDocumentException(fileName, UnsupportedReason.unknownType);
     }
@@ -179,6 +193,18 @@ class DocumentConverter {
     return (title == null || title.isEmpty ? null : _unescapeEntities(title), [('Start', paragraphs)]);
   }
 
+  static (String?, String?) _readCoreProps(Archive archive) {
+    final core = archive.findFile('docProps/core.xml');
+    if (core == null) return (null, null);
+    final props = XmlDocument.parse(utf8.decode(core.content as List<int>, allowMalformed: true));
+    final title = props.findAllElements('title', namespace: '*').firstOrNull?.innerText.trim();
+    final author = props.findAllElements('creator', namespace: '*').firstOrNull?.innerText.trim();
+    return (
+      title == null || title.isEmpty ? null : title,
+      author == null || author.isEmpty ? null : author,
+    );
+  }
+
   static (String?, String?, List<(String, String)>) _docxChapters(String fileName, List<int> bytes) {
     final Archive archive;
     try {
@@ -190,13 +216,7 @@ class DocumentConverter {
     if (docFile == null) throw UnsupportedDocumentException(fileName, UnsupportedReason.notWordDocument);
     final doc = XmlDocument.parse(utf8.decode(docFile.content as List<int>, allowMalformed: true));
 
-    String? title, author;
-    final core = archive.findFile('docProps/core.xml');
-    if (core != null) {
-      final props = XmlDocument.parse(utf8.decode(core.content as List<int>, allowMalformed: true));
-      title = props.findAllElements('title', namespace: '*').firstOrNull?.innerText.trim();
-      author = props.findAllElements('creator', namespace: '*').firstOrNull?.innerText.trim();
-    }
+    var (title, author) = _readCoreProps(archive);
 
     final chapters = <(String, StringBuffer)>[];
     StringBuffer current() {
@@ -229,6 +249,150 @@ class DocumentConverter {
       }
     }
     return (title == null || title.isEmpty ? null : title, author == null || author.isEmpty ? null : author, _finish(chapters));
+  }
+
+  static (String?, String?, List<(String, String)>) _pptxChapters(String fileName, List<int> bytes) {
+    final Archive archive;
+    try {
+      archive = ZipDecoder().decodeBytes(bytes);
+    } catch (_) {
+      throw UnsupportedDocumentException(fileName, UnsupportedReason.damagedFile);
+    }
+    final presFile = archive.findFile('ppt/presentation.xml');
+    if (presFile == null) throw UnsupportedDocumentException(fileName, UnsupportedReason.notPresentation);
+    final (title, author) = _readCoreProps(archive);
+
+    // Resolve ordered slide paths via presentation.xml + presentation.xml.rels.
+    final slidePaths = _pptxSlidePaths(archive, presFile);
+    final chapters = <(String, String)>[];
+
+    for (var i = 0; i < slidePaths.length; i++) {
+      final path = slidePaths[i];
+      final slideFile = archive.findFile(path);
+      if (slideFile == null) continue;
+      final doc = XmlDocument.parse(utf8.decode(slideFile.content as List<int>, allowMalformed: true));
+
+      String? slideTitle;
+      final body = StringBuffer();
+
+      for (final sp in doc.findAllElements('sp', namespace: '*')) {
+        final phType = sp.findAllElements('ph', namespace: '*').firstOrNull?.getAttribute('type') ?? '';
+        final isTitle = phType == 'title' || phType == 'ctrTitle';
+        for (final p in sp.findAllElements('p', namespace: '*')) {
+          final runs = _pptxParagraphHtml(p);
+          if (runs.isEmpty) continue;
+          if (isTitle && slideTitle == null) {
+            slideTitle = _pptxParagraphPlain(p);
+            body.writeln('<h1>$runs</h1>');
+          } else {
+            body.writeln('<p>$runs</p>');
+          }
+        }
+      }
+
+      // Append speaker notes if present.
+      final notesPath = _pptxNotesPath(archive, path);
+      if (notesPath != null) {
+        final notesFile = archive.findFile(notesPath);
+        if (notesFile != null) {
+          final notesDoc = XmlDocument.parse(utf8.decode(notesFile.content as List<int>, allowMalformed: true));
+          final notesParas = <String>[];
+          for (final p in notesDoc.findAllElements('p', namespace: '*')) {
+            final html = _pptxParagraphHtml(p);
+            if (html.isNotEmpty) notesParas.add('<p>$html</p>');
+          }
+          if (notesParas.isNotEmpty) {
+            body.writeln('<h3>Notes</h3>');
+            for (final np in notesParas) {
+              body.writeln(np);
+            }
+          }
+        }
+      }
+
+      final heading = slideTitle ?? 'Slide ${i + 1}';
+      final content = body.isEmpty ? '<h1>${_esc(heading)}</h1>\n<p></p>' : body.toString();
+      chapters.add((heading, content));
+    }
+
+    return (title, author, chapters.isEmpty ? [('Slide 1', '<p></p>')] : chapters);
+  }
+
+  static List<String> _pptxSlidePaths(Archive archive, ArchiveFile presFile) {
+    final relsMap = <String, String>{};
+    final relsFile = archive.findFile('ppt/_rels/presentation.xml.rels');
+    if (relsFile != null) {
+      final relsDoc = XmlDocument.parse(utf8.decode(relsFile.content as List<int>, allowMalformed: true));
+      for (final rel in relsDoc.findAllElements('Relationship', namespace: '*')) {
+        final id = rel.getAttribute('Id');
+        final target = rel.getAttribute('Target');
+        if (id != null && target != null) {
+          final normalized = target.startsWith('/') ? target.substring(1) : 'ppt/$target';
+          relsMap[id] = normalized;
+        }
+      }
+    }
+
+    final presDoc = XmlDocument.parse(utf8.decode(presFile.content as List<int>, allowMalformed: true));
+    final ordered = <String>[];
+    for (final sldId in presDoc.findAllElements('sldId', namespace: '*')) {
+      final rId = sldId.getAttribute('r:id') ??
+          sldId.attributes.where((a) => a.name.local == 'id' && a.name.prefix == 'r').firstOrNull?.value;
+      final path = rId != null ? relsMap[rId] : null;
+      if (path != null) ordered.add(path);
+    }
+    if (ordered.isNotEmpty) return ordered;
+
+    // Fallback: slideN.xml sorted numerically.
+    final slidePattern = RegExp(r'^ppt/slides/slide(\d+)\.xml$');
+    final fallback = archive.files
+        .map((f) => f.name)
+        .where((n) => slidePattern.hasMatch(n))
+        .toList()
+      ..sort((a, b) {
+        final na = int.parse(slidePattern.firstMatch(a)![1]!);
+        final nb = int.parse(slidePattern.firstMatch(b)![1]!);
+        return na.compareTo(nb);
+      });
+    return fallback;
+  }
+
+  static String? _pptxNotesPath(Archive archive, String slidePath) {
+    final slash = slidePath.lastIndexOf('/');
+    if (slash == -1) return null;
+    final dir = slidePath.substring(0, slash);
+    final file = slidePath.substring(slash + 1);
+    final relsFile = archive.findFile('$dir/_rels/$file.rels');
+    if (relsFile == null) return null;
+    final relsDoc = XmlDocument.parse(utf8.decode(relsFile.content as List<int>, allowMalformed: true));
+    for (final rel in relsDoc.findAllElements('Relationship', namespace: '*')) {
+      final target = rel.getAttribute('Target');
+      if (target != null && target.contains('notesSlide')) {
+        return target.startsWith('../') ? 'ppt/${target.substring(3)}' : '$dir/$target';
+      }
+    }
+    return null;
+  }
+
+  static String _pptxParagraphPlain(XmlElement p) =>
+      p.findAllElements('t', namespace: '*').map((t) => t.innerText).join().trim();
+
+  static String _pptxParagraphHtml(XmlElement p) {
+    final buf = StringBuffer();
+    for (final child in p.children.whereType<XmlElement>()) {
+      if (child.name.local == 'r') {
+        final text = child.findAllElements('t', namespace: '*').map((t) => t.innerText).join();
+        if (text.isEmpty) continue;
+        final rPr = child.findElements('rPr', namespace: '*').firstOrNull;
+        var html = _esc(text);
+        if (rPr?.getAttribute('i') == '1') html = '<em>$html</em>';
+        if (rPr?.getAttribute('b') == '1') html = '<strong>$html</strong>';
+        buf.write(html);
+      } else if (child.name.local == 'br') {
+        buf.write('<br/>');
+      }
+    }
+    return buf.toString().trim();
   }
 
   // --- EPUB assembly -----------------------------------------------------------
