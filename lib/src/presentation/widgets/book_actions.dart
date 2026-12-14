@@ -70,31 +70,75 @@ Future<void> shareBookFile(BuildContext context, BookItem book) async {
   }
 }
 
-/// Asks first, then removes [book] from the library.
+/// Asks first, then removes [book] from the library. When the original file
+/// is known and safe to delete, the dialog also offers to delete it.
 Future<bool> confirmRemoveBook(BuildContext context, BookItem book) async {
   final title = book.publication.metadata.title;
+  final canDeleteSource = await _lib.canDeleteSource(book.publication.id);
+  if (!context.mounted) return false;
+  final sourcePath = _lib.sourceFileFor(book.publication.id);
+  var deleteSource = false;
   final confirm = await showDialog<bool>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      backgroundColor: AppColors.sheetSurface,
-      title: Text(l10n.removeFromLibrary, style: GoogleFonts.sora(color: AppColors.fg, fontSize: 18)),
-      content: Text(
-        l10n.removeFromLibraryBody(title),
-        style: GoogleFonts.sora(color: AppColors.fgMuted, fontSize: 14, height: 1.45),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.cancel)),
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
-          child: Text(l10n.remove),
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext, setState) => AlertDialog(
+        backgroundColor: AppColors.sheetSurface,
+        title: Text(l10n.removeFromLibrary, style: GoogleFonts.sora(color: AppColors.fg, fontSize: 18)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.removeFromLibraryBody(title),
+              style: GoogleFonts.sora(color: AppColors.fgMuted, fontSize: 14, height: 1.45),
+            ),
+            if (canDeleteSource) ...[
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                value: deleteSource,
+                onChanged: (value) => setState(() => deleteSource = value ?? false),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                activeColor: Colors.redAccent,
+                title: Text(
+                  l10n.deleteOriginalFile,
+                  style: GoogleFonts.sora(color: AppColors.fg, fontSize: 14),
+                ),
+                subtitle: Text(
+                  l10n.deleteOriginalFileHint(sourcePath ?? ''),
+                  style: GoogleFonts.sora(color: AppColors.fgMuted, fontSize: 12, height: 1.4),
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: 10),
+              Text(
+                l10n.removeFromLibraryKeepsFile,
+                style: GoogleFonts.sora(color: AppColors.fgMuted, fontSize: 13, height: 1.45),
+              ),
+            ],
+          ],
         ),
-      ],
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            child: Text(l10n.remove),
+          ),
+        ],
+      ),
     ),
   );
   if (confirm != true) return false;
-  await _lib.deleteBook(book.publication.id);
-  if (context.mounted) _snack(context, l10n.removedFromLibrary(title));
+  final result = await _lib.deleteBook(book.publication.id, deleteSource: deleteSource);
+  if (context.mounted) {
+    final message = switch (result) {
+      SourceDeleteResult.deleted || SourceDeleteResult.missing => l10n.removedAndDeletedFile(title),
+      SourceDeleteResult.failed => l10n.removedButFileKept(title),
+      _ => l10n.removedFromLibrary(title),
+    };
+    _snack(context, message);
+  }
   return true;
 }
 

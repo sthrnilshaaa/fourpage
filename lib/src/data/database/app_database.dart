@@ -243,7 +243,7 @@ class AppDatabase {
       ]) {
         await txn.delete(table);
       }
-      await txn.delete('app_settings', where: 'key IN (?, ?, ?)', whereArgs: ['scanned_folders', 'book_folder_map', 'shelves']);
+      await txn.delete('app_settings', where: 'key IN (?, ?, ?, ?)', whereArgs: ['scanned_folders', 'book_folder_map', 'book_source_files', 'shelves']);
     });
   }
 
