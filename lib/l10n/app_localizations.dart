@@ -2330,6 +2330,18 @@ abstract class AppLocalizations {
   /// **'Removed “{title}”'**
   String removedFromLibrary(String title);
 
+  /// No description provided for @removeFromContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Continue'**
+  String get removeFromContinue;
+
+  /// No description provided for @removedFromContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from Continue'**
+  String get removedFromContinue;
+
   /// No description provided for @bookInfoPublisher.
   ///
   /// In en, this message translates to:

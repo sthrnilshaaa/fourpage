@@ -372,6 +372,8 @@
   "removeFromLibraryBody": "Книга «{title}» будет удалена вместе с прогрессом чтения, выделениями и закладками. Исходный файл на устройстве не удаляется.",
   "remove": "Удалить",
   "removedFromLibrary": "Удалено: «{title}»",
+  "removeFromContinue": "Убрать из «Продолжить»",
+  "removedFromContinue": "Убрано из «Продолжить»",
   "bookInfoPublisher": "Издатель",
   "bookInfoPublished": "Дата издания",
   "bookInfoLanguage": "Язык",

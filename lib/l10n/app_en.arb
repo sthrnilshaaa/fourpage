@@ -739,6 +739,8 @@
       }
     }
   },
+  "removeFromContinue": "Remove from Continue",
+  "removedFromContinue": "Removed from Continue",
   "bookInfoPublisher": "Publisher",
   "bookInfoPublished": "Published",
   "bookInfoLanguage": "Language",
