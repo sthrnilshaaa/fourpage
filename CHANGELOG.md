@@ -6,6 +6,10 @@ All notable changes to Fourpage. The format follows
 
 ## [Unreleased]
 
+### Added
+- Remove a book from Continue (Recent Reading) without deleting it from the
+  library; it returns the next time the book is opened.
+
 ## [1.0.10] - 2026-11-26
 
 ### Added

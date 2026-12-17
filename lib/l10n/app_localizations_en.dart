@@ -1346,6 +1346,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get removeFromContinue => 'Remove from Continue';
+
+  @override
+  String get removedFromContinue => 'Removed from Continue';
+
+  @override
   String get bookInfoPublisher => 'Publisher';
 
   @override

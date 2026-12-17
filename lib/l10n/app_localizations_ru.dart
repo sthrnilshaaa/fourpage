@@ -1364,6 +1364,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get removeFromContinue => 'Убрать из «Продолжить»';
+
+  @override
+  String get removedFromContinue => 'Убрано из «Продолжить»';
+
+  @override
   String get bookInfoPublisher => 'Издатель';
 
   @override
