@@ -722,7 +722,7 @@
   "shareBookFile": "Share book file",
   "couldNotShareBook": "Couldn't share this book",
   "removeFromLibrary": "Remove from library",
-  "removeFromLibraryBody": "“{title}” will be removed with its reading progress, highlights and bookmarks. The original file on your device is not deleted.",
+  "removeFromLibraryBody": "“{title}” will be removed with its reading progress, highlights and bookmarks.",
   "@removeFromLibraryBody": {
     "placeholders": {
       "title": {
@@ -730,9 +730,35 @@
       }
     }
   },
+  "removeFromLibraryKeepsFile": "The original file on your device is not deleted.",
+  "deleteOriginalFile": "Also delete the original file",
+  "deleteOriginalFileHint": "Deletes {path} from your device. This can't be undone.",
+  "@deleteOriginalFileHint": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "remove": "Remove",
   "removedFromLibrary": "Removed “{title}”",
   "@removedFromLibrary": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removedAndDeletedFile": "Removed “{title}” and deleted the original file",
+  "@removedAndDeletedFile": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removedButFileKept": "Removed “{title}”, but the original file couldn't be deleted",
+  "@removedButFileKept": {
     "placeholders": {
       "title": {
         "type": "String"

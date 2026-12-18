@@ -1352,7 +1352,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String removeFromLibraryBody(String title) {
-    return 'Книга «$title» будет удалена вместе с прогрессом чтения, выделениями и закладками. Исходный файл на устройстве не удаляется.';
+    return 'Книга «$title» будет удалена вместе с прогрессом чтения, выделениями и закладками.';
+  }
+
+  @override
+  String get removeFromLibraryKeepsFile => 'Исходный файл на устройстве не удаляется.';
+
+  @override
+  String get deleteOriginalFile => 'Также удалить исходный файл';
+
+  @override
+  String deleteOriginalFileHint(String path) {
+    return 'Файл $path будет удалён с устройства. Это нельзя отменить.';
   }
 
   @override
@@ -1364,6 +1375,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String removedAndDeletedFile(String title) {
+    return 'Удалено: «$title», исходный файл также удалён';
+  }
+
+  @override
+  String removedButFileKept(String title) {
+    return 'Удалено: «$title», но исходный файл удалить не удалось';
+  }
   String get removeFromContinue => 'Убрать из «Продолжить»';
 
   @override

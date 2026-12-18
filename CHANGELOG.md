@@ -7,6 +7,9 @@ All notable changes to Fourpage. The format follows
 ## [Unreleased]
 
 ### Added
+- Optionally delete the original book file when removing a book from the
+  library. It is offered for books imported by scanning a folder (Android
+  GitHub build and desktop) and off by default.
 - Remove a book from Continue (Recent Reading) without deleting it from the
   library; it returns the next time the book is opened.
 

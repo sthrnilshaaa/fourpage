@@ -2315,8 +2315,26 @@ abstract class AppLocalizations {
   /// No description provided for @removeFromLibraryBody.
   ///
   /// In en, this message translates to:
-  /// **'“{title}” will be removed with its reading progress, highlights and bookmarks. The original file on your device is not deleted.'**
+  /// **'“{title}” will be removed with its reading progress, highlights and bookmarks.'**
   String removeFromLibraryBody(String title);
+
+  /// No description provided for @removeFromLibraryKeepsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The original file on your device is not deleted.'**
+  String get removeFromLibraryKeepsFile;
+
+  /// No description provided for @deleteOriginalFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete the original file'**
+  String get deleteOriginalFile;
+
+  /// No description provided for @deleteOriginalFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes {path} from your device. This can\'t be undone.'**
+  String deleteOriginalFileHint(String path);
 
   /// No description provided for @remove.
   ///
@@ -2330,6 +2348,17 @@ abstract class AppLocalizations {
   /// **'Removed “{title}”'**
   String removedFromLibrary(String title);
 
+  /// No description provided for @removedAndDeletedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed “{title}” and deleted the original file'**
+  String removedAndDeletedFile(String title);
+
+  /// No description provided for @removedButFileKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed “{title}”, but the original file couldn\'t be deleted'**
+  String removedButFileKept(String title);
   /// No description provided for @removeFromContinue.
   ///
   /// In en, this message translates to:

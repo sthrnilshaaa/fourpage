@@ -85,10 +85,14 @@ class BookImportActions {
       try {
         final bytes = await file.readAsBytes();
         if (bytes.isEmpty) throw UnsupportedDocumentException(file.name, UnsupportedReason.emptyFile);
+        // Only desktop pickers hand back the original path; on Android/iOS
+        // `file.path` can be a cache copy, so the source isn't tracked there.
+        final sourceFile = Platform.isWindows || Platform.isLinux || Platform.isMacOS ? file.path : null;
         final result = await LibraryController.instance.importDocument(
           fileName: file.name,
           bytes: bytes,
           folderPath: file.path != null ? File(file.path!).parent.path : null,
+          sourceFile: sourceFile,
         );
         if (result.added) {
           lastTitle = result.item.publication.metadata.title;

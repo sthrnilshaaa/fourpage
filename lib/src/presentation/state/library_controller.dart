@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../../../aread.dart';
 import '../../data/database/app_settings_repository.dart';
@@ -16,6 +17,9 @@ import '../platform/epub_unpacker.dart';
 import '../platform/folder_tree.dart';
 
 enum BookFormat { epub, pdf }
+
+/// Outcome of deleting the original file a book was imported from.
+enum SourceDeleteResult { notRequested, deleted, missing, failed }
 
 class BookItem {
   final Publication publication;
@@ -92,6 +96,12 @@ class LibraryController extends ChangeNotifier {
   final Set<String> _importingPubIds = <String>{};
   final Set<String> _scannedFolders = <String>{};
   final Map<String, String> _bookFolderMap = <String, String>{};
+
+  // Where each book's original file lives, when the import recorded it
+  // (publication id -> absolute path). Used to optionally delete the source.
+  final Map<String, String> _bookSourceFiles = <String, String>{};
+  static const _keySourceFiles = 'book_source_files';
+
   bool _isInitialized = false;
 
   // When each book was last opened (publication id -> time).
@@ -221,6 +231,9 @@ class LibraryController extends ChangeNotifier {
 
   String? getFolderForBook(String pubId) => _bookFolderMap[pubId];
 
+  /// The recorded original file path for [publicationId], if any.
+  String? sourceFileFor(String publicationId) => _bookSourceFiles[publicationId];
+
   BookItem? _activeBook;
   BookItem? get activeBook => _activeBook;
 
@@ -280,6 +293,10 @@ class LibraryController extends ChangeNotifier {
       final mapJson = await _settingsRepo.getString('book_folder_map');
       if (mapJson != null && mapJson.isNotEmpty) {
         _bookFolderMap.addAll(Map<String, String>.from(jsonDecode(mapJson) as Map));
+      }
+      final sourceJson = await _settingsRepo.getString(_keySourceFiles);
+      if (sourceJson != null && sourceJson.isNotEmpty) {
+        _bookSourceFiles.addAll(Map<String, String>.from(jsonDecode(sourceJson) as Map));
       }
     } catch (e) {
       debugPrint('Error restoring folder settings: $e');
@@ -512,14 +529,34 @@ class LibraryController extends ChangeNotifier {
     _persistFolderData();
   }
 
+  void _rememberSource(String id, String? sourceFile) {
+    if (sourceFile == null || sourceFile.isEmpty) return;
+    if (_bookSourceFiles[id] == sourceFile) return;
+    _bookSourceFiles[id] = sourceFile;
+    _persistSourceFiles();
+  }
+
+  Future<void> _persistSourceFiles() async {
+    try {
+      await _settingsRepo.setString(_keySourceFiles, jsonEncode(_bookSourceFiles));
+    } catch (e) {
+      debugPrint('Error persisting book source files: $e');
+    }
+  }
+
   // --- importing ----------------------------------------------------------------
 
   /// Imports any supported document (see DocumentConverter): EPUB and PDF as
   /// they are, TXT/Markdown/HTML/DOCX converted to EPUB. Throws
   /// [UnsupportedDocumentException] for formats it can't read, including PDF
   /// on platforms without a PDF renderer.
-  Future<BookItem> addDocument({required String fileName, required List<int> bytes, String? folderPath}) async =>
-      (await importDocument(fileName: fileName, bytes: bytes, folderPath: folderPath)).item;
+  Future<BookItem> addDocument({
+    required String fileName,
+    required List<int> bytes,
+    String? folderPath,
+    String? sourceFile,
+  }) async =>
+      (await importDocument(fileName: fileName, bytes: bytes, folderPath: folderPath, sourceFile: sourceFile)).item;
 
   /// Like [addDocument], and says whether the book was new ([added] is false
   /// when it was already in the library; that entry is returned unchanged,
@@ -528,15 +565,16 @@ class LibraryController extends ChangeNotifier {
     required String fileName,
     required List<int> bytes,
     String? folderPath,
+    String? sourceFile,
   }) async {
     final doc = DocumentConverter.convert(fileName, bytes);
     if (doc.kind == DocumentKind.pdf) {
       if (!isPdfSupportedPlatform) {
         throw UnsupportedDocumentException(fileName, UnsupportedReason.pdfNotSupported);
       }
-      return _addPdf(fileName, doc.bytes, folderPath: folderPath);
+      return _addPdf(fileName, doc.bytes, folderPath: folderPath, sourceFile: sourceFile);
     }
-    return _addEpub(doc.bytes, folderPath: folderPath);
+    return _addEpub(doc.bytes, folderPath: folderPath, sourceFile: sourceFile);
   }
 
   /// The library entry with [id], or null.
@@ -547,15 +585,25 @@ class LibraryController extends ChangeNotifier {
     return null;
   }
 
-  /// Already in the library: only record the folder it was found in.
-  ({BookItem item, bool added}) _existing(BookItem item, String? folderPath) {
+  /// Already in the library: only record the folder it was found in, and the
+  /// original file if a rescan discovers one that wasn't tracked before.
+  ({BookItem item, bool added}) _existing(BookItem item, String? folderPath, String? sourceFile) {
+    final id = item.publication.id;
     if (folderPath != null && folderPath.isNotEmpty && item.folderPath == null) {
-      _rememberFolder(item.publication.id, folderPath);
+      _rememberFolder(id, folderPath);
+    }
+    if (sourceFile != null && sourceFile.isNotEmpty && _bookSourceFiles[id] == null) {
+      _rememberSource(id, sourceFile);
     }
     return (item: item, added: false);
   }
 
-  Future<({BookItem item, bool added})> _addPdf(String fileName, List<int> bytes, {String? folderPath}) async {
+  Future<({BookItem item, bool added})> _addPdf(
+    String fileName,
+    List<int> bytes, {
+    String? folderPath,
+    String? sourceFile,
+  }) async {
     final hash = HashUtils.sha256Bytes(bytes);
     final pub = Publication(
       id: hash.substring(0, 16),
@@ -567,12 +615,13 @@ class LibraryController extends ChangeNotifier {
       packagePath: '',
     );
     final known = bookById(pub.id);
-    if (known != null) return _existing(known, folderPath);
+    if (known != null) return _existing(known, folderPath, sourceFile);
     _importingPubIds.add(pub.id);
     try {
       await (await getBookFile(pub.id, kind: BookFormat.pdf)).writeAsBytes(bytes);
       await _repository.savePublication(pub);
       _rememberFolder(pub.id, folderPath);
+      _rememberSource(pub.id, sourceFile);
       final item = await _pdfItem(pub, folderPath: folderPath ?? _bookFolderMap[pub.id]);
       _upsert(item);
       return (item: item, added: true);
@@ -590,18 +639,27 @@ class LibraryController extends ChangeNotifier {
     Color startColor = const Color(0xFF0F766E),
     Color endColor = const Color(0xFF14B8A6),
     String? folderPath,
+    String? sourceFile,
   }) async =>
-      (await _addEpub(zipBytes, startColor: startColor, endColor: endColor, folderPath: folderPath)).item;
+      (await _addEpub(
+        zipBytes,
+        startColor: startColor,
+        endColor: endColor,
+        folderPath: folderPath,
+        sourceFile: sourceFile,
+      ))
+          .item;
 
   Future<({BookItem item, bool added})> _addEpub(
     List<int> zipBytes, {
     Color startColor = const Color(0xFF0F766E),
     Color endColor = const Color(0xFF14B8A6),
     String? folderPath,
+    String? sourceFile,
   }) async {
     final pub = await EpubPublicationParser().parsePublication(zipBytes);
     final known = bookById(pub.id);
-    if (known != null) return _existing(known, folderPath);
+    if (known != null) return _existing(known, folderPath, sourceFile);
     _importingPubIds.add(pub.id);
     try {
       await _repository.savePublication(pub);
@@ -611,6 +669,7 @@ class LibraryController extends ChangeNotifier {
         debugPrint('Warning: Failed to persist EPUB archive file to disk: $e');
       }
       _rememberFolder(pub.id, folderPath);
+      _rememberSource(pub.id, sourceFile);
 
       final session = _newSession();
       await session.dispatchCommand(OpenPublicationCommand(archiveBytes: zipBytes));
@@ -668,6 +727,7 @@ class LibraryController extends ChangeNotifier {
             fileName: file.path.split(Platform.pathSeparator).last,
             bytes: bytes,
             folderPath: folderPath,
+            sourceFile: file.path,
           );
           if (r.added) importedCount++;
         }
@@ -772,6 +832,7 @@ class LibraryController extends ChangeNotifier {
     _books.clear();
     _scannedFolders.clear();
     _bookFolderMap.clear();
+    _bookSourceFiles.clear();
     _shelves.clear();
     _activeBook = null;
     await AppDatabase.instance.clearLibraryData();
@@ -786,8 +847,10 @@ class LibraryController extends ChangeNotifier {
 
   /// Removes a book from the library: its file, cached data, progress,
   /// highlights and bookmarks. The original file the user imported from is
-  /// not touched.
-  Future<void> deleteBook(String publicationId) async {
+  /// only deleted when [deleteSource] is true and its path is known and safe.
+  Future<SourceDeleteResult> deleteBook(String publicationId, {bool deleteSource = false}) async {
+    final source = _bookSourceFiles.remove(publicationId);
+    await _persistSourceFiles();
     await _repository.deletePublication(publicationId);
     await AppDatabase.instance.clearBookData(publicationId).catchError((Object e) => debugPrint('Delete book data: $e'));
     await EpubUnpacker.remove(publicationId);
@@ -813,7 +876,59 @@ class LibraryController extends ChangeNotifier {
     } catch (e) {
       debugPrint('Delete book files: $e');
     }
+    final sourceResult =
+        deleteSource ? await _deleteSourceFile(source, publicationId) : SourceDeleteResult.notRequested;
     notifyListeners();
     OfflineSyncManager.instance.syncNow();
+    return sourceResult;
   }
+
+  /// Whether the original file behind [publicationId] can be deleted safely:
+  /// a known plain path, not the app's own copy, not shared with another
+  /// book, not a Play-build tree URI, and still on disk.
+  Future<bool> canDeleteSource(String publicationId) async {
+    final source = _bookSourceFiles[publicationId];
+    if (source == null || source.isEmpty) return false;
+    if (FolderTree.isTreeUri(source)) return false;
+    if (_isSharedSource(source, publicationId)) return false;
+    final dir = await _booksDir();
+    if (_isWithin(dir.path, source)) return false;
+    return File(source).existsSync();
+  }
+
+  Future<SourceDeleteResult> _deleteSourceFile(String? source, String publicationId) async {
+    if (source == null || source.isEmpty) return SourceDeleteResult.missing;
+    if (FolderTree.isTreeUri(source)) return SourceDeleteResult.failed;
+    if (_isSharedSource(source, publicationId)) return SourceDeleteResult.failed;
+    final dir = await _booksDir();
+    if (_isWithin(dir.path, source)) return SourceDeleteResult.failed;
+    try {
+      final file = File(source);
+      if (!await file.exists()) return SourceDeleteResult.missing;
+      if (await FileSystemEntity.isDirectory(source)) return SourceDeleteResult.failed;
+      await file.delete();
+      return SourceDeleteResult.deleted;
+    } catch (e) {
+      debugPrint('Delete original file: $e');
+      return SourceDeleteResult.failed;
+    }
+  }
+
+  /// True when another book still points at [source] (same file, e.g. a
+  /// duplicate imported from two folders).
+  bool _isSharedSource(String source, String publicationId) {
+    final normalized = _normalizePath(source);
+    return _bookSourceFiles.entries.any((e) => e.key != publicationId && _normalizePath(e.value) == normalized);
+  }
+
+  bool _isWithin(String dir, String path) {
+    final base = _normalizePath(dir);
+    final target = _normalizePath(path);
+    return target == base || target.startsWith('$base${Platform.pathSeparator}');
+  }
+
+  /// Absolute, comparison-ready path. Lower-cased because Windows file names
+  /// are case-insensitive; on other platforms this only ever makes the delete
+  /// guards stricter.
+  String _normalizePath(String path) => p.normalize(File(path).absolute.path).toLowerCase();
 }
