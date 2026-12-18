@@ -377,6 +377,8 @@
   "removedFromLibrary": "Удалено: «{title}»",
   "removedAndDeletedFile": "Удалено: «{title}», исходный файл также удалён",
   "removedButFileKept": "Удалено: «{title}», но исходный файл удалить не удалось",
+  "removeFromContinue": "Убрать из «Продолжить»",
+  "removedFromContinue": "Убрано из «Продолжить»",
   "bookInfoPublisher": "Издатель",
   "bookInfoPublished": "Дата издания",
   "bookInfoLanguage": "Язык",

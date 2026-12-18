@@ -2359,6 +2359,17 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed “{title}”, but the original file couldn\'t be deleted'**
   String removedButFileKept(String title);
+  /// No description provided for @removeFromContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Continue'**
+  String get removeFromContinue;
+
+  /// No description provided for @removedFromContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from Continue'**
+  String get removedFromContinue;
 
   /// No description provided for @bookInfoPublisher.
   ///

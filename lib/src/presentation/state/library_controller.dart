@@ -126,6 +126,18 @@ class LibraryController extends ChangeNotifier {
   void markOpened(BookItem book) {
     _lastOpened[book.publication.id] = DateTime.now();
     notifyListeners();
+    _persistLastOpened();
+  }
+
+  /// Drops [book] from Recent Reading (Continue). The book stays in the
+  /// library and returns to Continue the next time it is opened.
+  void removeFromRecent(BookItem book) {
+    if (_lastOpened.remove(book.publication.id) == null) return;
+    _persistLastOpened();
+    notifyListeners();
+  }
+
+  void _persistLastOpened() {
     _settingsRepo
         .setString(
           _keyLastOpened,
@@ -850,9 +862,7 @@ class LibraryController extends ChangeNotifier {
     _shelves.forgetBook(publicationId);
     _shelvesChanged();
     if (_lastOpened.remove(publicationId) != null) {
-      _settingsRepo
-          .setString(_keyLastOpened, jsonEncode(_lastOpened.map((k, v) => MapEntry(k, v.toIso8601String()))))
-          .catchError((Object e) => debugPrint('Could not save last opened: $e'));
+      _persistLastOpened();
     }
     if (_activeBook?.publication.id == publicationId) _activeBook = null;
     // The book file and everything cached beside it (`<id>.epub`,

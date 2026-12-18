@@ -144,6 +144,8 @@ Future<void> showBookActions(BuildContext context, BookItem book, {required Void
       _sheetTile(Icons.info_outline_rounded, l10n.aboutThisBook, () => pop('info')),
       _sheetTile(Icons.drive_file_move_outline, l10n.moveToShelf, () => pop('move')),
       if (current != null) _sheetTile(Icons.remove_circle_outline_rounded, l10n.removeFromShelf, () => pop('unshelve')),
+      if (_lib.recentBooks.any((b) => b.publication.id == book.publication.id))
+        _sheetTile(Icons.playlist_remove_rounded, l10n.removeFromContinue, () => pop('unrecent')),
       _sheetTile(Icons.ios_share_rounded, l10n.shareBookFile, () => pop('share')),
       _sheetTile(Icons.delete_outline_rounded, l10n.removeFromLibrary, () => pop('delete'), danger: true),
     ],
@@ -159,6 +161,9 @@ Future<void> showBookActions(BuildContext context, BookItem book, {required Void
     case 'unshelve':
       _lib.moveBookToShelf(book, null);
       _snack(context, l10n.removedFromShelf(current!.name));
+    case 'unrecent':
+      _lib.removeFromRecent(book);
+      _snack(context, l10n.removedFromContinue);
     case 'share':
       await shareBookFile(context, book);
     case 'delete':

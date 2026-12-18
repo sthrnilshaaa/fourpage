@@ -1365,6 +1365,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String removedButFileKept(String title) {
     return 'Removed “$title”, but the original file couldn\'t be deleted';
   }
+  String get removeFromContinue => 'Remove from Continue';
+
+  @override
+  String get removedFromContinue => 'Removed from Continue';
 
   @override
   String get bookInfoPublisher => 'Publisher';

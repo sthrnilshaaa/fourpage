@@ -133,7 +133,8 @@ class BookImportActions {
     } else {
       if (!await StorageAccess.ensureFolderAccess(context)) return const ImportOutcome(cancelled: true);
       // pickDirectory() returns a content:// URI on Android, but this branch
-      // needs a real path for dart:io folder scanning, so keep the path API.
+      // needs a real path for dart:io folder scanning. Keep the path API until
+      // the GitHub build scans through URIs like the Play build does.
       // ignore: deprecated_member_use
       folder = await FilePicker.getDirectoryPath();
     }
