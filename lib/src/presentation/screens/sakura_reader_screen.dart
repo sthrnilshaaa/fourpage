@@ -13,7 +13,6 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart'
     show CompressFormat, PermissionResponse, PermissionResponseAction, ScreenshotConfiguration;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sakura_epub/sakura_epub.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../application/commands/reader_command.dart';
 import '../../application/mappers/sakura_epub_mapper.dart';
@@ -38,6 +37,7 @@ import '../layout/adaptive_sheet.dart';
 import '../layout/reader_pane_layout.dart';
 import '../layout/spread.dart';
 import '../widgets/app_chrome.dart';
+import '../widgets/quote_share_sheet.dart';
 import '../widgets/page_curl.dart';
 import '../widgets/reader_page_skeleton.dart';
 import '../widgets/sakura_customization_sheet.dart';
@@ -845,7 +845,13 @@ class _SakuraReaderScreenState extends State<SakuraReaderScreen>
 
   Future<void> _shareSelection(String text) async {
     setState(() => _selectionMenu = null);
-    await SharePlus.instance.share(ShareParams(text: text));
+    final meta = widget.book.publication.metadata;
+    await showQuoteShareSheet(
+      context,
+      text: text,
+      bookTitle: meta.title,
+      author: meta.authors.isEmpty ? null : meta.authors.join(', '),
+    );
   }
 
   Future<void> _addNote(String cfiRange, String text) async {

@@ -101,10 +101,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   void _showAddBookDialog() {
-    showDialog(
-      context: context,
-      builder: (_) => const AddBookDialog(),
-    );
+    showAddBookSheet(context);
   }
 
   @override

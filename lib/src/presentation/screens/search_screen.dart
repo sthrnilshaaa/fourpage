@@ -134,7 +134,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ],
                   ),
                   trailing: const FigmaIcon(AssetConstants.iconAddBook, width: 17, height: 18),
-                  onTrailingTap: () => showDialog(context: context, builder: (_) => const AddBookDialog()),
+                  onTrailingTap: () => showAddBookSheet(context),
                 ),
               ),
 

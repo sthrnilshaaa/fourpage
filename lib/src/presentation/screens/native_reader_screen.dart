@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import '../../../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../application/commands/reader_command.dart';
 import '../../application/mappers/native_locator_mapper.dart';
@@ -34,6 +33,7 @@ import '../theme/app_theme_controller.dart';
 import '../layout/adaptive_sheet.dart';
 import '../layout/reader_pane_layout.dart';
 import '../widgets/app_chrome.dart';
+import '../widgets/quote_share_sheet.dart';
 import '../widgets/native_search_sheet.dart';
 import '../widgets/page_curl.dart';
 import '../widgets/reader_page_skeleton.dart';
@@ -851,7 +851,13 @@ class _NativeReaderScreenState extends State<NativeReaderScreen>
 
   Future<void> _shareSelection(String text) async {
     _clearSelection();
-    await SharePlus.instance.share(ShareParams(text: text));
+    final meta = widget.book.publication.metadata;
+    await showQuoteShareSheet(
+      context,
+      text: text,
+      bookTitle: meta.title,
+      author: meta.authors.isEmpty ? null : meta.authors.join(', '),
+    );
   }
 
   Future<void> _addNote(String rangeKey, String text) async {
