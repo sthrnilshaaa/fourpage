@@ -1334,7 +1334,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String removeFromLibraryBody(String title) {
-    return '“$title” will be removed with its reading progress, highlights and bookmarks. The original file on your device is not deleted.';
+    return '“$title” will be removed with its reading progress, highlights and bookmarks.';
+  }
+
+  @override
+  String get removeFromLibraryKeepsFile => 'The original file on your device is not deleted.';
+
+  @override
+  String get deleteOriginalFile => 'Also delete the original file';
+
+  @override
+  String deleteOriginalFileHint(String path) {
+    return 'Deletes $path from your device. This can\'t be undone.';
   }
 
   @override
@@ -1344,6 +1355,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String removedFromLibrary(String title) {
     return 'Removed “$title”';
   }
+
+  @override
+  String removedAndDeletedFile(String title) {
+    return 'Removed “$title” and deleted the original file';
+  }
+
+  @override
+  String removedButFileKept(String title) {
+    return 'Removed “$title”, but the original file couldn\'t be deleted';
+  }
+  String get removeFromContinue => 'Remove from Continue';
+
+  @override
+  String get removedFromContinue => 'Removed from Continue';
 
   @override
   String get bookInfoPublisher => 'Publisher';
