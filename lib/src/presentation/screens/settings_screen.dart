@@ -253,21 +253,56 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             onChanged: AppThemeController.instance.setPreference,
           ),
         ),
-        _Row(
-          label: l10n.language,
-          caption: l10n.moreLanguagesSoon,
-          below: _Segmented<String>(
-            values: [for (final l in AppLocalizations.supportedLocales) l.languageCode],
-            selected: AppPreferences.instance.language,
-            labelOf: (code) => switch (code) {
-              'en' => 'English',
-              'ru' => 'Русский',
-              _ => code,
-            },
-            onChanged: AppPreferences.instance.setLanguage,
+        Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            title: Text(l10n.language, style: GoogleFonts.sora(fontSize: 15, color: AppColors.fg)),
+            subtitle: _Value(_languageName(AppPreferences.instance.language)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _pickLanguage,
           ),
         ),
       ],
+    );
+  }
+
+  String _languageName(String? code) => switch (code) {
+    null => l10n.systemDefault,
+    'en' => l10n.languageEnglish,
+    'ru' => l10n.languageRussian,
+    'es' => l10n.languageSpanish,
+    'pt' => l10n.languagePortuguese,
+    'fr' => l10n.languageFrench,
+    'de' => l10n.languageGerman,
+    'hi' => l10n.languageHindi,
+    _ => code,
+  };
+
+  void _pickLanguage() {
+    final prefs = AppPreferences.instance;
+    final codes = <String?>[null, for (final locale in AppLocalizations.supportedLocales) locale.languageCode];
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView.builder(
+          shrinkWrap: true,
+          itemCount: codes.length,
+          itemBuilder: (context, index) {
+            final code = codes[index];
+            final selected = prefs.language == code;
+            return ListTile(
+              title: Text(_languageName(code)),
+              selected: selected,
+              trailing: selected ? const Icon(Icons.check) : null,
+              onTap: () {
+                Navigator.pop(context);
+                prefs.setLanguage(code);
+              },
+            );
+          },
+        ),
+      ),
     );
   }
 

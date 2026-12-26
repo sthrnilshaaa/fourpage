@@ -1356,7 +1356,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get removeFromLibraryKeepsFile => 'Исходный файл на устройстве не удаляется.';
+  String get removeFromLibraryKeepsFile =>
+      'Исходный файл на устройстве не удаляется.';
 
   @override
   String get deleteOriginalFile => 'Также удалить исходный файл';
@@ -1383,6 +1384,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String removedButFileKept(String title) {
     return 'Удалено: «$title», но исходный файл удалить не удалось';
   }
+
+  @override
   String get removeFromContinue => 'Убрать из «Продолжить»';
 
   @override
@@ -1546,4 +1549,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quoteImageFailed => 'Не удалось создать изображение';
+
+  @override
+  String get systemDefault => 'Как в системе';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageRussian => 'Русский';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get languageGerman => 'Deutsch';
+
+  @override
+  String get languageHindi => 'हिन्दी';
 }

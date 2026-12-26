@@ -34,15 +34,24 @@ class AreadApp extends StatefulWidget {
 }
 
 class _AreadAppState extends State<AreadApp> {
+  String? _language = AppPreferences.instance.language;
+
+  void _onPreferencesChanged() {
+    final language = AppPreferences.instance.language;
+    if (language != _language) setState(() => _language = language);
+  }
+
   @override
   void initState() {
     super.initState();
+    AppPreferences.instance.addListener(_onPreferencesChanged);
     AppThemeController.instance.addListener(_onThemeChanged);
   }
 
   @override
   void dispose() {
     AppThemeController.instance.removeListener(_onThemeChanged);
+    AppPreferences.instance.removeListener(_onPreferencesChanged);
     super.dispose();
   }
 
@@ -51,6 +60,10 @@ class _AreadAppState extends State<AreadApp> {
   // dirty instead - keeps routes and state, unlike re-keying the app.
   void _onThemeChanged() {
     setState(() {});
+    _refreshWidgets();
+  }
+
+  void _refreshWidgets() {
     void markAll(Element element) {
       element.markNeedsBuild();
       element.visitChildren(markAll);
@@ -70,10 +83,15 @@ class _AreadAppState extends State<AreadApp> {
       debugShowCheckedModeBanner: false,
       theme: light ? AppTheme.lightTheme : AppTheme.darkTheme,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      locale: _language == null ? null : Locale(_language!),
       supportedLocales: AppLocalizations.supportedLocales,
       // Keep the context-free `l10n` accessor in step with the active locale.
       builder: (context, child) {
-        updateL10n(AppLocalizations.of(context));
+        final strings = AppLocalizations.of(context);
+        // Widgets reading the global l10n getter don't depend on Localizations.
+        final changed = strings.localeName != l10n.localeName;
+        updateL10n(strings);
+        if (changed) _refreshWidgets();
         return child!;
       },
       home: AppStartupRouter(checkOnboardingComplete: widget.checkOnboardingComplete),

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1338,7 +1337,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get removeFromLibraryKeepsFile => 'The original file on your device is not deleted.';
+  String get removeFromLibraryKeepsFile =>
+      'The original file on your device is not deleted.';
 
   @override
   String get deleteOriginalFile => 'Also delete the original file';
@@ -1365,6 +1365,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String removedButFileKept(String title) {
     return 'Removed “$title”, but the original file couldn\'t be deleted';
   }
+
+  @override
   String get removeFromContinue => 'Remove from Continue';
 
   @override
@@ -1525,4 +1527,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quoteImageFailed => 'Couldn\'t create the image';
+
+  @override
+  String get systemDefault => 'System default';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageRussian => 'Русский';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get languageGerman => 'Deutsch';
+
+  @override
+  String get languageHindi => 'हिन्दी';
 }
