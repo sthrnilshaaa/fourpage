@@ -420,5 +420,13 @@
   "showAuthor": "Afficher l'auteur",
   "alignText": "Aligner le texte",
   "quoteImageSaved": "Image enregistrée",
-  "quoteImageFailed": "Impossible de créer l'image"
+  "quoteImageFailed": "Impossible de créer l'image",
+  "systemDefault": "Système par défaut",
+  "languageEnglish": "English",
+  "languageRussian": "Русский",
+  "languageSpanish": "Español",
+  "languagePortuguese": "Português",
+  "languageFrench": "Français",
+  "languageGerman": "Deutsch",
+  "languageHindi": "हिन्दी"
 }

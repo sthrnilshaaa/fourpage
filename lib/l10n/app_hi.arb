@@ -420,5 +420,13 @@
   "showAuthor": "लेखक दिखाएँ",
   "alignText": "टेक्स्ट संरेखित करें",
   "quoteImageSaved": "छवि सहेजी गई",
-  "quoteImageFailed": "छवि नहीं बनाई जा सकी"
+  "quoteImageFailed": "छवि नहीं बनाई जा सकी",
+  "systemDefault": "सिस्टम डिफ़ॉल्ट",
+  "languageEnglish": "English",
+  "languageRussian": "Русский",
+  "languageSpanish": "Español",
+  "languagePortuguese": "Português",
+  "languageFrench": "Français",
+  "languageGerman": "Deutsch",
+  "languageHindi": "हिन्दी"
 }
