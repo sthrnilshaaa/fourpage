@@ -161,7 +161,7 @@ class MainNavigationShellState extends State<MainNavigationShell> {
             Expanded(
               child: Stack(
                 children: [
-                  IndexedStack(key: _contentKey, index: _currentIndex, children: _screens),
+                  _TabSwitcher(key: _contentKey, index: _currentIndex, children: _screens),
                   _searchOverlay(),
                 ],
               ),
@@ -190,7 +190,7 @@ class MainNavigationShellState extends State<MainNavigationShell> {
         resizeToAvoidBottomInset: false,
         body: Stack(
           children: [
-            IndexedStack(key: _contentKey, index: _currentIndex, children: _screens),
+            _TabSwitcher(key: _contentKey, index: _currentIndex, children: _screens),
 
             // Search sits over the tab content (not pushed as a route) so the
             // nav bar stays visible, matching the Figma Search_page.
@@ -337,6 +337,62 @@ class MainNavigationShellState extends State<MainNavigationShell> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// An [IndexedStack] that fades and slides the newly selected tab in from the
+/// side it sits on. Every tab stays mounted, so scroll positions survive.
+class _TabSwitcher extends StatefulWidget {
+  final int index;
+  final List<Widget> children;
+
+  const _TabSwitcher({super.key, required this.index, required this.children});
+
+  @override
+  State<_TabSwitcher> createState() => _TabSwitcherState();
+}
+
+class _TabSwitcherState extends State<_TabSwitcher> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: MainNavigationShellState._animationDuration,
+    value: 1,
+  );
+  late final Animation<double> _progress = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+  double _direction = 1;
+
+  @override
+  void didUpdateWidget(_TabSwitcher oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.index == oldWidget.index) return;
+    _direction = widget.index > oldWidget.index ? 1 : -1;
+    // Respect the system "remove animations" setting.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _progress,
+      child: AnimatedBuilder(
+        animation: _progress,
+        builder: (context, child) => FractionalTranslation(
+          translation: Offset(0.06 * _direction * (1 - _progress.value), 0),
+          child: child,
+        ),
+        child: IndexedStack(index: widget.index, children: widget.children),
       ),
     );
   }

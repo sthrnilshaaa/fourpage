@@ -6,7 +6,11 @@ All notable changes to Fourpage. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
 ### Added
+- PDF books now show a cover generated from their first page instead of a
+  plain gradient placeholder.
 - Optionally delete the original book file when removing a book from the
   library. It is offered for books imported by scanning a folder (Android
   GitHub build and desktop) and off by default.
@@ -17,21 +21,19 @@ All notable changes to Fourpage. The format follows
 - Open PowerPoint (.pptx) presentations as read-only books, with slide text
   and speaker notes (#25).
 - Russian interface language (#24).
+- Spanish, Portuguese, French, German and Hindi interface languages, with a
+  language list in Settings that can follow the device language.
+- A short fade and slide when switching tabs.
 - A share sheet for quotes, opened from the reader and from Saved.
 
 ### Changed
 - "Import Books" now opens as a bottom sheet (a dialog on wide windows).
 
 ### Fixed
+- Choosing a language in Settings now changes the app's language.
 - PDF books keep your page when the phone is rotated (#23).
 - Removing a book no longer says the original file was deleted when that file
   was already gone.
-
-## [1.0.10] - 2026-11-26
-
-### Added
-- PDF books now show a cover generated from their first page instead of a
-  plain gradient placeholder.
 
 ## [1.0.9] - 2026-10-28
 
@@ -184,7 +186,8 @@ First release.
 - Reader fonts: Literata, Lora, Source Serif, Atkinson Hyperlegible and
   IBM Plex Sans (all freely licensed).
 
-[Unreleased]: https://github.com/sthrnilshaaa/fourpage/compare/v1.0.7...HEAD
+[Unreleased]: https://github.com/sthrnilshaaa/fourpage/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/sthrnilshaaa/fourpage/compare/v1.0.9...v1.1.0
 [1.0.7]: https://github.com/sthrnilshaaa/fourpage/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/sthrnilshaaa/fourpage/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/sthrnilshaaa/fourpage/compare/v1.0.4...v1.0.5
