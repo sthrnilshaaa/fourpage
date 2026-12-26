@@ -43,4 +43,11 @@ session and commands) and `presentation/` (screens, widgets, state).
 By contributing you agree that your work is licensed under the
 [GNU GPL v3.0](LICENSE), the same as the rest of the project.
 
+You keep the copyright to your work. You also give the maintainer
+(@sthrnilshaaa) a perpetual, worldwide, non-exclusive, royalty-free and
+irrevocable right to use, change, sublicense and distribute it under other
+license terms. Your work stays available to everyone under the GPL here.
+
+Only submit work you wrote yourself or have the right to submit on these terms.
+
 Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
