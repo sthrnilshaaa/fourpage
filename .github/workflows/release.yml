@@ -1,4 +1,4 @@
-# Push a tag like v1.2.0 to publish a GitHub Release with one signed APK per
+# Push a tag like v1.2.0 to draft a GitHub Release with one signed APK per
 # CPU type (github flavor). The app's updater picks the APK whose name
 # contains the phone's ABI.
 #
@@ -119,6 +119,8 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           name: Fourpage ${{ env.TAG }}
+          # Stays hidden until the owner presses Publish on GitHub.
+          draft: true
           body_path: ${{ env.HAS_NOTES == 'true' && 'release_notes.md' || '' }}
           generate_release_notes: ${{ env.HAS_NOTES != 'true' }}
           files: |
