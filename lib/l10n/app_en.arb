@@ -895,5 +895,13 @@
   "showAuthor": "Show author",
   "alignText": "Align text",
   "quoteImageSaved": "Image saved",
-  "quoteImageFailed": "Couldn't create the image"
+  "quoteImageFailed": "Couldn't create the image",
+  "systemDefault": "System default",
+  "languageEnglish": "English",
+  "languageRussian": "Русский",
+  "languageSpanish": "Español",
+  "languagePortuguese": "Português",
+  "languageFrench": "Français",
+  "languageGerman": "Deutsch",
+  "languageHindi": "हिन्दी"
 }

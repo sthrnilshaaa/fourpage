@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../l10n/l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../aread.dart';
 import '../state/library_controller.dart';
@@ -17,6 +16,7 @@ import '../utils/reader_launcher.dart';
 import '../utils/saved_item_actions.dart';
 import '../widgets/add_book_dialog.dart';
 import '../widgets/app_chrome.dart';
+import '../widgets/quote_share_sheet.dart';
 import 'search_screen.dart';
 
 enum SavedTabSection { bookmark, quotes, notes }
@@ -106,6 +106,11 @@ class _SavedScreenState extends State<SavedScreen> {
   Future<void> _removeBookmark(BookItem book, Bookmark b) =>
       removeBookmarkWithUndo(ScaffoldMessenger.of(context), book.session, b);
 
+  String? _authorOf(BookItem book) {
+    final authors = book.publication.metadata.authors;
+    return authors.isEmpty ? null : authors.join(', ');
+  }
+
   /// Long-press menu on a saved item: open, copy, share, remove.
   Future<void> _showItemMenu({
     required String title,
@@ -113,6 +118,7 @@ class _SavedScreenState extends State<SavedScreen> {
     required VoidCallback onOpen,
     required String removeLabel,
     required VoidCallback onRemove,
+    String? author,
   }) async {
     final choice = await showAdaptiveSheet<String>(
       context: context,
@@ -163,7 +169,7 @@ class _SavedScreenState extends State<SavedScreen> {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.copiedToClipboard)));
         }
       case 'share':
-        await SharePlus.instance.share(ShareParams(text: text!));
+        await showQuoteShareSheet(context, text: text!, bookTitle: title, author: author);
       case 'remove':
         onRemove();
     }
@@ -172,7 +178,7 @@ class _SavedScreenState extends State<SavedScreen> {
   void _openSearch() => openBookSearch(context);
 
   void _showAddBookDialog() {
-    showDialog(context: context, builder: (_) => const AddBookDialog());
+    showAddBookSheet(context);
   }
 
   @override
@@ -276,6 +282,7 @@ class _SavedScreenState extends State<SavedScreen> {
               onOpen: () => _open(book, annotation.locator),
               removeLabel: l10n.removeHighlight,
               onRemove: remove,
+              author: _authorOf(book),
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(4, 12, 0, 26),
@@ -377,6 +384,7 @@ class _SavedScreenState extends State<SavedScreen> {
               onOpen: () => _open(book, ann.locator),
               removeLabel: l10n.removeNote,
               onRemove: remove,
+              author: _authorOf(book),
             ),
           ),
         );

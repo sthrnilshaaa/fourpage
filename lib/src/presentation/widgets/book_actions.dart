@@ -133,9 +133,10 @@ Future<bool> confirmRemoveBook(BuildContext context, BookItem book) async {
   final result = await _lib.deleteBook(book.publication.id, deleteSource: deleteSource);
   if (context.mounted) {
     final message = switch (result) {
-      SourceDeleteResult.deleted || SourceDeleteResult.missing => l10n.removedAndDeletedFile(title),
+      SourceDeleteResult.deleted => l10n.removedAndDeletedFile(title),
       SourceDeleteResult.failed => l10n.removedButFileKept(title),
-      _ => l10n.removedFromLibrary(title),
+      // Missing: the file was already gone, so don't claim we deleted it.
+      SourceDeleteResult.missing || SourceDeleteResult.notRequested => l10n.removedFromLibrary(title),
     };
     _snack(context, message);
   }

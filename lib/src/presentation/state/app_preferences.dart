@@ -57,7 +57,7 @@ class AppPreferences extends ChangeNotifier {
   int _dailyReminder = -1;
   String _notificationSound = 'default';
   String? _notificationSoundName;
-  String _language = 'en';
+  String? _language;
 
   /// Master switch for vibration feedback across the app.
   bool get hapticsEnabled => _hapticsEnabled;
@@ -73,8 +73,8 @@ class AppPreferences extends ChangeNotifier {
   String get notificationSound => _notificationSound;
   String? get notificationSoundName => _notificationSoundName;
 
-  /// UI language code (only 'en' ships today).
-  String get language => _language;
+  /// UI language code, or null to follow the device.
+  String? get language => _language;
 
   LibrarySort get librarySort => _librarySort;
   bool get swipeHaptics => _swipeHaptics;
@@ -136,7 +136,7 @@ class AppPreferences extends ChangeNotifier {
       _dailyReminder = int.tryParse(await _repo.getString(keyDailyReminder) ?? '') ?? -1;
       _notificationSound = await _repo.getString(keyNotificationSound) ?? 'default';
       _notificationSoundName = await _repo.getString(keyNotificationSoundName);
-      _language = await _repo.getString(keyLanguage) ?? 'en';
+      _language = await _repo.getString(keyLanguage);
       _readerThemeChosen = await _repo.getBool(keyReaderThemeChosen, defaultValue: false);
       _dynamicBookBackground = await _repo.getBool(keyDynamicBookBackground, defaultValue: false);
       _readerContentsPaneOpen = await _repo.getBool(keyReaderContentsPane, defaultValue: true);
@@ -216,10 +216,10 @@ class AppPreferences extends ChangeNotifier {
     });
   }
 
-  Future<void> setLanguage(String code) async {
+  Future<void> setLanguage(String? code) async {
     _language = code;
     notifyListeners();
-    await _save(() => _repo.setString(keyLanguage, code));
+    await _save(() => code == null ? _repo.remove(keyLanguage) : _repo.setString(keyLanguage, code));
   }
 
   Future<void> _save(Future<void> Function() write) async {

@@ -420,5 +420,13 @@
   "showAuthor": "Показывать автора",
   "alignText": "Выравнивание текста",
   "quoteImageSaved": "Изображение сохранено",
-  "quoteImageFailed": "Не удалось создать изображение"
+  "quoteImageFailed": "Не удалось создать изображение",
+  "systemDefault": "Как в системе",
+  "languageEnglish": "English",
+  "languageRussian": "Русский",
+  "languageSpanish": "Español",
+  "languagePortuguese": "Português",
+  "languageFrench": "Français",
+  "languageGerman": "Deutsch",
+  "languageHindi": "हिन्दी"
 }

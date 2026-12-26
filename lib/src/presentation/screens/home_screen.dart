@@ -36,10 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openSearch(BuildContext context) => openBookSearch(context);
 
   void _showAddBook(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => const AddBookDialog(),
-    );
+    showAddBookSheet(context);
   }
 
   static double _progressOf(BookItem book) =>

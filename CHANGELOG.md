@@ -12,6 +12,20 @@ All notable changes to Fourpage. The format follows
   GitHub build and desktop) and off by default.
 - Remove a book from Continue (Recent Reading) without deleting it from the
   library; it returns the next time the book is opened.
+- Adjustable paragraph spacing in the reader and in the default reading
+  settings (#22).
+- Open PowerPoint (.pptx) presentations as read-only books, with slide text
+  and speaker notes (#25).
+- Russian interface language (#24).
+- A share sheet for quotes, opened from the reader and from Saved.
+
+### Changed
+- "Import Books" now opens as a bottom sheet (a dialog on wide windows).
+
+### Fixed
+- PDF books keep your page when the phone is rotated (#23).
+- Removing a book no longer says the original file was deleted when that file
+  was already gone.
 
 ## [1.0.10] - 2026-11-26
 

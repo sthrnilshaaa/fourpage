@@ -15,6 +15,7 @@ class AssetConstants {
   static const String iconAddBookPlain = 'assets/icons/add_book_plain.svg';
   static const String iconFolderAdd = 'assets/icons/folder_add.svg';
   static const String iconFolder = 'assets/icons/folder.svg';
+  static const String iconImportFolder = 'assets/icons/import_folder.svg';
   static const String iconBack = 'assets/icons/back.svg';
   static const String iconCloseSmall = 'assets/icons/close_small.svg';
   static const String iconCloseCircle = 'assets/icons/close_circle.svg';
@@ -30,6 +31,9 @@ class AssetConstants {
   static const String formatFileOutline = 'assets/icons/format_file_outline.svg';
   static const String formatFileFold = 'assets/icons/format_file_fold.svg';
   static const String iconBookmark = 'assets/icons/bookmark.svg';
+  static const String iconQuoteEdit = 'assets/icons/quote_edit.svg';
+  static const String iconQuoteSave = 'assets/icons/quote_save.svg';
+  static const String iconQuoteShare = 'assets/icons/quote_share.svg';
 
   // Bottom navigation
   static const String navHome = 'assets/icons/nav_home.svg';
